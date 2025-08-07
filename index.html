@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Insurance Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 500px;
+            height: 70vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .chat-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-end;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message.bot {
+            justify-content: flex-start;
+        }
+        
+        .message-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+        
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.bot .message-bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #e9ecef;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px;
+        }
+        
+        .chat-input input:focus {
+            border-color: #667eea;
+        }
+        
+        .chat-input button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        
+        .chat-input button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .chat-input button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            max-width: 80%;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.3;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+        
+        .checkout-link {
+            display: inline-block;
+            background: #28a745;
+            color: white !important;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            margin-top: 10px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .checkout-link:hover {
+            background: #218838;
+        }
+        
+        .recommendation-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .recommendation-card h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .price {
+            font-weight: bold;
+            color: #28a745;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🛡️ AI Insurance Assistant</h1>
+            <p>Find the perfect insurance policy for you</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-bubble">
+                    👋 Hello! I'm your AI insurance assistant. I'll help you find the perfect insurance policy based on your needs. Let's start by getting to know you better. What's your age?
+                </div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" id="messageInput" placeholder="Type your message..." maxlength="500">
+            <button id="sendButton" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - UPDATE THESE URLs
+        const N8N_WEBHOOK_URL = 'http://localhost:5678/webhook-test/insurance-chat';
+        
+        let sessionId = null;
+        let isWaitingForResponse = false;
+        
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');test
+        
+        const typingIndicator = document.getElementById('typingIndicator');
+        
+        // Initialize session
+        document.addEventListener('DOMContentLoaded', function() {
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !isWaitingForResponse) {
+                    sendMessage();
+                }
+            });
+        });
+        
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || isWaitingForResponse) return;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            messageInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            setLoadingState(true);
+            
+            try {
+                const response = await fetch(N8N_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: sessionId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Update session ID
+                if (data.session_id) {
+                    sessionId = data.session_id;
+                }
+                
+                // Hide typing indicator
+                hideTypingIndicator();
+                
+                // Add bot response
+                if (data.message) {
+                    addMessage(data.message, 'bot');
+                }
+                
+                // Handle recommendations
+                if (data.recommendations && data.recommendations.length > 0) {
+                    addRecommendations(data.recommendations);
+                }
+                
+                // Handle checkout URL
+                if (data.checkout_url) {
+                    addCheckoutLink(data.checkout_url);
+                }
+                
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage('Sorry, there was an error connecting to the server. Please try again.', 'bot');
+                console.error('Error:', error);
+            }
+            
+            setLoadingState(false);
+        }
+        
+        function addMessage(message, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.innerHTML = formatMessage(message);
+            
+            messageDiv.appendChild(bubbleDiv);
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function addRecommendations(recommendations) {
+            const recommendationsHTML = recommendations.map((rec, index) => `
+                <div class="recommendation-card">
+                    <h4>${rec.name}</h4>
+                    <p>${rec.description}</p>
+                    <div class="price">$${rec.monthly_price.toFixed(2)}/month</div>
+                    <p><strong>Coverage:</strong> $${rec.coverage_amount.toLocaleString()}</p>
+                    <p><strong>Score:</strong> ${Math.round(rec.total_score)}/100</p>
+                </div>
+            `).join('');
+            
+            addMessage(`Here are your personalized recommendations:<br><br>${recommendationsHTML}<br>Which policy would you like to purchase? Just tell me "I want policy 1" or "I'll take the first one".`, 'bot');
+        }
+        
+        function addCheckoutLink(checkoutUrl) {
+            const linkHTML = `<a href="${checkoutUrl}" class="checkout-link" target="_blank">Complete Purchase →</a>`;
+            addMessage(`Great choice! Click the link below to complete your purchase:<br><br>${linkHTML}`, 'bot');
+        }
+        
+        function formatMessage(message) {
+            return message.replace(/\n/g, '<br>');
+        }
+        
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+        
+        function setLoadingState(loading) {
+            isWaitingForResponse = loading;
+            sendButton.disabled = loading;
+            messageInput.disabled = loading;
+            
+            if (loading) {
+                sendButton.textContent = '...';
+            } else {
+                sendButton.textContent = 'Send';
+            }
+        }
+        
+        // Handle URL parameters (for success/cancel pages)
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('success')) {
+            setTimeout(() => {
+                addMessage('🎉 Payment successful! Your insurance policy is now active. You should receive a confirmation email shortly.', 'bot');
+            }, 1000);
+        } else if (urlParams.get('cancel')) {
+            setTimeout(() => {
+                addMessage('Payment was cancelled. No worries! You can start over anytime or choose a different policy.', 'bot');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
